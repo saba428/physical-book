@@ -1,0 +1,49 @@
+# API Contract: Content Search and Retrieval for RAG
+
+## Content Search Endpoint
+
+### GET /api/content/search
+
+**Description**: Search through course content to retrieve relevant sections for the RAG system
+
+**Parameters**:
+- `query` (string, required): Search query for relevant content
+- `limit` (integer, optional): Maximum number of results to return (default: 5)
+- `module` (string, optional): Specific module to search within (e.g., "001-ros2-fundamentals")
+
+**Response** (200 OK):
+```json
+{
+  "results": [
+    {
+      "id": "string",
+      "title": "string",
+      "content": "string",
+      "source": "string",
+      "relevance_score": "number"
+    }
+  ]
+}
+```
+
+## Content Retrieval Endpoint
+
+### GET /api/content/{module}/{chapter}
+
+**Description**: Retrieve specific chapter content by module and chapter ID
+
+**Path Parameters**:
+- `module` (string, required): Module identifier (e.g., "001-ros2-fundamentals")
+- `chapter` (string, required): Chapter identifier (e.g., "ros2-fundamentals")
+
+**Response** (200 OK):
+```json
+{
+  "id": "string",
+  "title": "string",
+  "content": "string",
+  "module": "string",
+  "prerequisites": ["string"],
+  "learning_objectives": ["string"]
+}
+```

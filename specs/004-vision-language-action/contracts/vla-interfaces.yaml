@@ -1,0 +1,94 @@
+# API Contract: Vision-Language-Action System Interfaces
+
+## Voice-to-Action Interface
+
+### POST /api/vla/speech-to-command
+
+**Description**: Convert speech input to robot command
+
+**Request Body**:
+```json
+{
+  "audio_data": "base64_encoded_audio",
+  "audio_format": "wav|mp3|flac",
+  "sample_rate": "16000|44100|48000",
+  "language": "en|es|fr|de|etc"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "transcript": "string",
+  "confidence": "number",
+  "command": {
+    "action_type": "move|grasp|navigate|speak|etc",
+    "parameters": "object",
+    "confidence": "number"
+  },
+  "timestamp": "ISO8601"
+}
+```
+
+## LLM Command Processing
+
+### POST /api/vla/llm-process
+
+**Description**: Process natural language command with LLM for action planning
+
+**Request Body**:
+```json
+{
+  "command_text": "string",
+  "context": {
+    "robot_state": "object",
+    "environment_state": "object",
+    "previous_commands": ["string"]
+  },
+  "planning_depth": "shallow|deep|full"
+}
+```
+
+**Response** (200 OK):
+```json
+{
+  "action_sequence": [
+    {
+      "action": "string",
+      "parameters": "object",
+      "confidence": "number",
+      "estimated_time": "number"
+    }
+  ],
+  "reasoning": "string",
+  "alternatives": ["object"]
+}
+```
+
+## VLA System Status
+
+### GET /api/vla/status
+
+**Description**: Get current status of VLA system components
+
+**Response** (200 OK):
+```json
+{
+  "system_status": {
+    "speech_recognition": "active|inactive|error",
+    "llm_planning": "active|inactive|error",
+    "vision_processing": "active|inactive|error",
+    "robot_control": "active|inactive|error"
+  },
+  "performance_metrics": {
+    "speech_accuracy": "number",
+    "command_success_rate": "number",
+    "response_time": "number"
+  },
+  "last_command": {
+    "timestamp": "ISO8601",
+    "command": "string",
+    "result": "success|failure|in_progress"
+  }
+}
+```

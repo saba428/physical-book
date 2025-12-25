@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+frontend-book/node_modules/
+
+# Build output
+frontend-book/build/
+frontend-book/.docusaurus/
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
