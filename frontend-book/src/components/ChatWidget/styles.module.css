@@ -3,24 +3,51 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  width: 60px;
-  height: 60px;
+  width: 70px;
+  height: 70px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
   color: white;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: all 0.3s ease;
   z-index: 1000;
+  animation: pulse 2s infinite;
 }
 
 .chatButton:hover {
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+  }
+  50% {
+    box-shadow: 0 6px 30px rgba(78, 205, 196, 0.6);
+  }
+}
+
+.robotEmoji {
+  font-size: 32px;
+  animation: wave 1.5s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
 }
 
 /* Chat Window */
@@ -43,7 +70,7 @@
 
 /* Header */
 .chatHeader {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
   color: white;
   padding: 16px;
   display: flex;
@@ -54,9 +81,29 @@
 .headerContent {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-weight: 600;
   font-size: 16px;
+}
+
+.headerEmoji {
+  font-size: 24px;
+  animation: bounce 1s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.headerTitle {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .closeButton {
@@ -214,6 +261,49 @@
   align-items: flex-end;
 }
 
+/* Voice Button */
+.voiceButton {
+  padding: 10px;
+  background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+}
+
+.voiceButton:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.5);
+}
+
+.voiceButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voiceButton.listening {
+  animation: pulse-red 1s infinite;
+  background: linear-gradient(135deg, #FF3B3B 0%, #FF6B6B 100%);
+}
+
+@keyframes pulse-red {
+  0%, 100% {
+    box-shadow: 0 2px 8px rgba(255, 59, 59, 0.5);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(255, 59, 59, 0.8);
+    transform: scale(1.05);
+  }
+}
+
 .chatInput textarea {
   flex: 1;
   padding: 12px;
@@ -229,11 +319,11 @@
 
 .chatInput textarea:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #FF6B6B;
 }
 
-.chatInput button {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.sendButton {
+  background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%) !important;
   color: white;
   border: none;
   padding: 12px;

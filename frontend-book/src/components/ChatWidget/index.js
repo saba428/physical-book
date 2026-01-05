@@ -1,22 +1,32 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styles from './styles.module.css';
 
-const API_URL = process.env.NODE_ENV === 'production'
-  ? 'https://your-backend-url.com'
-  : 'http://localhost:8000';
+// Use Docusaurus config or environment variable
+const getApiUrl = () => {
+  // Check window object for Docusaurus config
+  if (typeof window !== 'undefined' && window.docusaurus && window.docusaurus.themeConfig) {
+    // You can add custom config in docusaurus.config.js
+  }
+  // Default to localhost in development
+  return 'http://localhost:8000';
+};
+
+const API_URL = getApiUrl();
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      content: 'Hi! I\'m your ROS 2 documentation assistant. Ask me anything about ROS 2, robotics, or AI integration!',
+      content: 'Hey there! 👋 I\'m your friendly ROS 2 buddy! Ask me anything about robots, AI, or how to build cool stuff! 🤖✨',
       timestamp: new Date()
     }
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -68,7 +78,7 @@ export default function ChatWidget() {
       console.error('Chat error:', error);
       const errorMessage = {
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please make sure the backend API is running on http://localhost:8000',
+        content: 'Oops! 😅 Something went wrong. Make sure the backend is running at http://localhost:8000',
         timestamp: new Date(),
         isError: true
       };
@@ -85,6 +95,49 @@ export default function ChatWidget() {
     }
   };
 
+  // Voice recognition setup
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = false;
+        recognitionRef.current.interimResults = false;
+        recognitionRef.current.lang = 'en-US';
+
+        recognitionRef.current.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          setInputValue(transcript);
+          setIsListening(false);
+        };
+
+        recognitionRef.current.onerror = (event) => {
+          console.error('Speech recognition error:', event.error);
+          setIsListening(false);
+        };
+
+        recognitionRef.current.onend = () => {
+          setIsListening(false);
+        };
+      }
+    }
+  }, []);
+
+  const handleVoiceInput = () => {
+    if (!recognitionRef.current) {
+      alert('Voice recognition is not supported in your browser. Please use Chrome or Edge.');
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      setIsListening(true);
+      recognitionRef.current.start();
+    }
+  };
+
   return (
     <>
       {/* Floating Chat Button */}
@@ -94,9 +147,7 @@ export default function ChatWidget() {
           onClick={() => setIsOpen(true)}
           aria-label="Open chat"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H6L4 18V4H20V16Z" fill="currentColor"/>
-          </svg>
+          <span className={styles.robotEmoji}>🤖</span>
         </button>
       )}
 
@@ -106,10 +157,8 @@ export default function ChatWidget() {
           {/* Header */}
           <div className={styles.chatHeader}>
             <div className={styles.headerContent}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 5C13.66 5 15 6.34 15 8C15 9.66 13.66 11 12 11C10.34 11 9 9.66 9 8C9 6.34 10.34 5 12 5ZM12 19.2C9.5 19.2 7.29 17.92 6 15.98C6.03 13.99 10 12.9 12 12.9C13.99 12.9 17.97 13.99 18 15.98C16.71 17.92 14.5 19.2 12 19.2Z" fill="currentColor"/>
-              </svg>
-              <span>ROS 2 Assistant</span>
+              <span className={styles.headerEmoji}>🤖</span>
+              <span className={styles.headerTitle}>ROS 2 Buddy</span>
             </div>
             <button
               className={styles.closeButton}
@@ -168,14 +217,23 @@ export default function ChatWidget() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Ask about ROS 2, robotics, AI..."
+              placeholder={isListening ? "Listening... speak now!" : "Ask about ROS 2, robotics, AI..."}
               rows="1"
               disabled={isLoading}
             />
             <button
+              onClick={handleVoiceInput}
+              disabled={isLoading}
+              aria-label="Voice input"
+              className={`${styles.voiceButton} ${isListening ? styles.listening : ''}`}
+            >
+              🎤
+            </button>
+            <button
               onClick={handleSendMessage}
               disabled={!inputValue.trim() || isLoading}
               aria-label="Send message"
+              className={styles.sendButton}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2.01 21L23 12L2.01 3L2 10L17 12L2 14L2.01 21Z" fill="currentColor"/>
